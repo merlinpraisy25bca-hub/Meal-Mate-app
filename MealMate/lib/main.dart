@@ -8,6 +8,7 @@ import 'features/insights/screens/insights_screen.dart';
 import 'features/meals/screens/add_meal_screen.dart';
 import 'features/meals/screens/meal_feed_screen.dart';
 import 'features/meals/state/meal_controller.dart';
+import 'features/restaurants/screens/add_restaurant_screen.dart';
 import 'features/restaurants/screens/restaurants_screen.dart';
 import 'features/restaurants/state/restaurant_controller.dart';
 
@@ -99,6 +100,16 @@ class _HomeShellState extends State<_HomeShell> {
     );
   }
 
+  void _openAddRestaurant() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AddRestaurantScreen(
+          restaurantController: widget.restaurantController,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final titles = ['Meal Log', 'Restaurants', 'Insights'];
@@ -168,7 +179,13 @@ class _HomeShellState extends State<_HomeShell> {
                   icon: const Icon(Icons.add_rounded),
                   label: const Text('Log Meal'),
                 )
-              : null,
+              : !isWide && _tabIndex == 1
+                  ? FloatingActionButton.extended(
+                      onPressed: _openAddRestaurant,
+                      icon: const Icon(Icons.add_business_rounded),
+                      label: const Text('Add Restaurant'),
+                    )
+                  : null,
           bottomNavigationBar: isWide
               ? null
               : NavigationBar(

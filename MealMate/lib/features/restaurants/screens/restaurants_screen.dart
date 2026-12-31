@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../state/restaurant_controller.dart';
+import 'add_restaurant_screen.dart';
 
 class RestaurantsScreen extends StatefulWidget {
   const RestaurantsScreen({super.key, required this.restaurantController});
@@ -13,6 +14,16 @@ class RestaurantsScreen extends StatefulWidget {
 
 class _RestaurantsScreenState extends State<RestaurantsScreen> {
   bool _wishlistOnly = false;
+
+  void _openAddRestaurant() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AddRestaurantScreen(
+          restaurantController: widget.restaurantController,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +45,12 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                   );
                 },
               ),
+              const Spacer(),
+              FilledButton.tonalIcon(
+                onPressed: _openAddRestaurant,
+                icon: const Icon(Icons.add_business_rounded, size: 18),
+                label: const Text('Add Restaurant'),
+              ),
             ],
           ),
         ),
@@ -46,8 +63,19 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                 return const Center(child: CircularProgressIndicator());
               }
               if (ctrl.restaurants.isEmpty) {
-                return const Center(
-                  child: Text('No restaurants saved yet.'),
+                return Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('No restaurants saved yet.'),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: _openAddRestaurant,
+                        icon: const Icon(Icons.add_business_rounded),
+                        label: const Text('Add Your First Restaurant'),
+                      ),
+                    ],
+                  ),
                 );
               }
               return RefreshIndicator(
