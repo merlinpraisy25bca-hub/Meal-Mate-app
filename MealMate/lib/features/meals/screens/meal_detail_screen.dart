@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/star_rating_bar.dart';
+import '../../restaurants/state/restaurant_controller.dart';
 import '../models/meal_model.dart';
 import '../state/meal_controller.dart';
+import 'add_meal_screen.dart';
 
 class MealDetailScreen extends StatefulWidget {
   const MealDetailScreen({
     super.key,
     required this.meal,
     required this.mealController,
+    required this.restaurantController,
   });
 
   final MealLogModel meal;
   final MealController mealController;
+  final RestaurantController restaurantController;
 
   @override
   State<MealDetailScreen> createState() => _MealDetailScreenState();
@@ -25,6 +29,24 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
   void initState() {
     super.initState();
     _meal = widget.meal;
+  }
+
+  Future<void> _openEditMeal() async {
+    final updated = await Navigator.of(context).push<MealLogModel>(
+      MaterialPageRoute(
+        builder: (_) => AddMealScreen(
+          mealController: widget.mealController,
+          restaurantController: widget.restaurantController,
+          existingMeal: _meal,
+        ),
+      ),
+    );
+    if (updated != null && mounted) {
+      setState(() => _meal = updated);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Meal updated')),
+      );
+    }
   }
 
   Future<void> _updateRating(double rating) async {
@@ -130,6 +152,11 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
       appBar: AppBar(
         title: Text(_meal.restaurantName),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: 'Edit meal',
+            onPressed: _openEditMeal,
+          ),
           IconButton(
             icon: const Icon(Icons.delete_outline_rounded),
             tooltip: 'Delete meal',

@@ -3,14 +3,20 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/star_rating_bar.dart';
+import '../../restaurants/state/restaurant_controller.dart';
 import '../models/meal_model.dart';
 import '../state/meal_controller.dart';
 import 'meal_detail_screen.dart';
 
 class MealFeedScreen extends StatefulWidget {
-  const MealFeedScreen({super.key, required this.mealController});
+  const MealFeedScreen({
+    super.key,
+    required this.mealController,
+    required this.restaurantController,
+  });
 
   final MealController mealController;
+  final RestaurantController restaurantController;
 
   @override
   State<MealFeedScreen> createState() => _MealFeedScreenState();
@@ -212,6 +218,7 @@ class _MealFeedScreenState extends State<MealFeedScreen> {
         builder: (_) => MealDetailScreen(
           meal: meal,
           mealController: widget.mealController,
+          restaurantController: widget.restaurantController,
         ),
       ),
     );

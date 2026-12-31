@@ -11,10 +11,12 @@ class AddMealScreen extends StatefulWidget {
     super.key,
     required this.mealController,
     required this.restaurantController,
+    this.existingMeal,
   });
 
   final MealController mealController;
   final RestaurantController restaurantController;
+  final MealLogModel? existingMeal;
 
   @override
   State<AddMealScreen> createState() => _AddMealScreenState();
@@ -34,12 +36,28 @@ class _AddMealScreenState extends State<AddMealScreen> {
   final List<DishModel> _dishes = [];
   bool _submitting = false;
 
+  bool get _isEditing => widget.existingMeal != null;
+
   @override
   void initState() {
     super.initState();
-    final list = widget.restaurantController.restaurants;
-    if (list.isNotEmpty) {
-      _selectedRestaurantId = list.first.id;
+    final existing = widget.existingMeal;
+    if (existing != null) {
+      _selectedRestaurantId = existing.restaurantId;
+      _mealType = existing.mealType;
+      _visitedAt = existing.visitedAt.toLocal();
+      _overallRating = existing.overallRating;
+      if (existing.totalCost != null) {
+        _costController.text = existing.totalCost!.toStringAsFixed(2);
+      }
+      _notesController.text = existing.notes ?? '';
+      _tagsController.text = existing.tags.join(', ');
+      _dishes.addAll(existing.dishes);
+    } else {
+      final list = widget.restaurantController.restaurants;
+      if (list.isNotEmpty) {
+        _selectedRestaurantId = list.first.id;
+      }
     }
   }
 
@@ -138,6 +156,32 @@ class _AddMealScreenState extends State<AddMealScreen> {
         .toList();
     final cost = double.tryParse(_costController.text.trim());
 
+    if (_isEditing) {
+      final updated = await widget.mealController.updateMeal(
+        mealId: widget.existingMeal!.id,
+        restaurantId: _selectedRestaurantId!,
+        mealType: _mealType,
+        overallRating: _overallRating,
+        visitedAt: _visitedAt,
+        totalCost: cost,
+        notes: _notesController.text,
+        dishes: _dishes,
+        tags: tags,
+      );
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      if (updated != null) {
+        Navigator.pop(context, updated);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(widget.mealController.error ?? 'Failed to update meal'),
+          ),
+        );
+      }
+      return;
+    }
+
     final ok = await widget.mealController.createMeal(
       restaurantId: _selectedRestaurantId!,
       mealType: _mealType,
@@ -165,7 +209,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Log a Meal')),
+      appBar: AppBar(title: Text(_isEditing ? 'Edit Meal' : 'Log a Meal')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
@@ -350,7 +394,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Save Meal Log'),
+                      : Text(_isEditing ? 'Update Meal Log' : 'Save Meal Log'),
                 ),
               ],
             ),

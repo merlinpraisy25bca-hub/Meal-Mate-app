@@ -114,7 +114,10 @@ class _HomeShellState extends State<_HomeShell> {
   Widget build(BuildContext context) {
     final titles = ['Meal Log', 'Restaurants', 'Insights'];
     final pages = [
-      MealFeedScreen(mealController: widget.mealController),
+      MealFeedScreen(
+        mealController: widget.mealController,
+        restaurantController: widget.restaurantController,
+      ),
       RestaurantsScreen(restaurantController: widget.restaurantController),
       InsightsScreen(apiClient: widget.apiClient),
     ];

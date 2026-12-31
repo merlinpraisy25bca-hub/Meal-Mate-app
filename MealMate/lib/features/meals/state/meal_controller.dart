@@ -80,6 +80,29 @@ class MealController extends ChangeNotifier {
     }
   }
 
+  Future<MealLogModel?> updateMeal({
+    required int mealId,
+    required int restaurantId,
+    required String mealType,
+    required double overallRating,
+    required DateTime visitedAt,
+    double? totalCost,
+    String? notes,
+    List<DishModel> dishes = const [],
+    List<String> tags = const [],
+  }) async {
+    return _updateMeal(mealId, {
+      'restaurant_id': restaurantId,
+      'meal_type': mealType,
+      'overall_rating': overallRating,
+      'visited_at': visitedAt.toUtc().toIso8601String(),
+      'total_cost': totalCost,
+      'notes': notes?.trim() ?? '',
+      'dishes': dishes.map((d) => d.toJson()).toList(),
+      'tags': tags,
+    });
+  }
+
   Future<MealLogModel?> updateMealNotes(int mealId, String notes) async {
     return _updateMeal(mealId, {'notes': notes.trim()});
   }
