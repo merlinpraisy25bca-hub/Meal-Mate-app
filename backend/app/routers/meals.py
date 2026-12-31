@@ -77,6 +77,10 @@ def list_meals(
     min_rating: float | None = Query(default=None, ge=1.0, le=5.0),
     tag: str | None = Query(default=None),
     restaurant_id: int | None = Query(default=None),
+    sort_by: str = Query(
+        default="date_desc",
+        pattern="^(date_desc|date_asc|rating_desc|rating_asc|restaurant_asc|restaurant_desc)$",
+    ),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
@@ -112,7 +116,15 @@ def list_meals(
             | MealLog.dishes.any(Dish.name.ilike(pattern))
         )
 
-    stmt = stmt.order_by(MealLog.visited_at.desc()).offset(offset).limit(limit)
+    order_map = {
+        "date_desc": MealLog.visited_at.desc(),
+        "date_asc": MealLog.visited_at.asc(),
+        "rating_desc": MealLog.overall_rating.desc(),
+        "rating_asc": MealLog.overall_rating.asc(),
+        "restaurant_asc": Restaurant.name.asc(),
+        "restaurant_desc": Restaurant.name.desc(),
+    }
+    stmt = stmt.order_by(order_map[sort_by], MealLog.visited_at.desc()).offset(offset).limit(limit)
     meals = db.scalars(stmt).unique().all()
     return [_serialize_meal(m) for m in meals]
 

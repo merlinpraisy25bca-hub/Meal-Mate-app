@@ -25,7 +25,19 @@ class MealFeedScreen extends StatefulWidget {
 class _MealFeedScreenState extends State<MealFeedScreen> {
   final _searchController = TextEditingController();
   String? _selectedMealType;
+  int? _selectedRestaurantId;
+  double? _minRating;
+  String _sortBy = 'date_desc';
   Timer? _debounce;
+
+  static const _sortOptions = {
+    'date_desc': 'Newest Date',
+    'date_asc': 'Oldest Date',
+    'rating_desc': 'Highest Rating',
+    'rating_asc': 'Lowest Rating',
+    'restaurant_asc': 'Restaurant A–Z',
+    'restaurant_desc': 'Restaurant Z–A',
+  };
 
   @override
   void dispose() {
@@ -44,6 +56,9 @@ class _MealFeedScreenState extends State<MealFeedScreen> {
     widget.mealController.fetchMeals(
       query: _searchController.text,
       mealType: _selectedMealType,
+      restaurantId: _selectedRestaurantId,
+      minRating: _minRating,
+      sortBy: _sortBy,
     );
   }
 
@@ -100,7 +115,96 @@ class _MealFeedScreenState extends State<MealFeedScreen> {
                     },
                   ),
                 ),
+              for (final rating in [4.0, 4.5])
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: FilterChip(
+                    label: Text('${rating.toStringAsFixed(1)}+ ★'),
+                    selected: _minRating == rating,
+                    onSelected: (selected) {
+                      setState(() => _minRating = selected ? rating : null);
+                      _applyFilters();
+                    },
+                  ),
+                ),
             ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: widget.restaurantController,
+                    builder: (context, _) {
+                      final restaurants =
+                          widget.restaurantController.restaurants;
+                      return DropdownButtonFormField<int?>(
+                        initialValue: _selectedRestaurantId,
+                        isDense: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Restaurant',
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                        ),
+                        items: [
+                          const DropdownMenuItem<int?>(
+                            value: null,
+                            child: Text('All Restaurants'),
+                          ),
+                          ...restaurants.map(
+                            (r) => DropdownMenuItem<int?>(
+                              value: r.id,
+                              child: Text(
+                                r.name,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                        ],
+                        onChanged: (value) {
+                          setState(() => _selectedRestaurantId = value);
+                          _applyFilters();
+                        },
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _sortBy,
+                    isDense: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Sort By',
+                      prefixIcon: Icon(Icons.sort_rounded, size: 18),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                    ),
+                    items: _sortOptions.entries
+                        .map(
+                          (e) => DropdownMenuItem<String>(
+                            value: e.key,
+                            child: Text(e.value),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setState(() => _sortBy = value);
+                      _applyFilters();
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         Expanded(

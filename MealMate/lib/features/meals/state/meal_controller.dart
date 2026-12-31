@@ -18,6 +18,8 @@ class MealController extends ChangeNotifier {
     String? mealType,
     double? minRating,
     String? tag,
+    int? restaurantId,
+    String? sortBy,
   }) async {
     isLoading = true;
     error = null;
@@ -33,6 +35,10 @@ class MealController extends ChangeNotifier {
       }
       if (minRating != null) params['min_rating'] = minRating.toString();
       if (tag != null && tag.trim().isNotEmpty) params['tag'] = tag.trim();
+      if (restaurantId != null) {
+        params['restaurant_id'] = restaurantId.toString();
+      }
+      if (sortBy != null && sortBy.isNotEmpty) params['sort_by'] = sortBy;
 
       final data = await _api.get('/meals', query: params) as List<dynamic>;
       meals = data
