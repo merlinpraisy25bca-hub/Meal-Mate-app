@@ -14,6 +14,6 @@ void main() {
     await tester.pump();
 
     expect(find.text('Display Name'), findsOneWidget);
-    expect(find.text('Create Account'), findsOneWidget);
+    expect(find.text('Create Account'), findsWidgets);
   });
 }

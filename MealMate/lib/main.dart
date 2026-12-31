@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/network/api_client.dart';
+import 'core/theme/app_theme.dart';
 import 'features/auth/screens/auth_screen.dart';
 import 'features/auth/state/auth_controller.dart';
 import 'features/insights/screens/insights_screen.dart';
@@ -41,10 +42,7 @@ class _MealMateAppState extends State<MealMateApp> {
     return MaterialApp(
       title: 'Meal Mate',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.light,
       home: ListenableBuilder(
         listenable: _authController,
         builder: (context, _) {
@@ -90,6 +88,17 @@ class _HomeShellState extends State<_HomeShell> {
     widget.restaurantController.fetchRestaurants();
   }
 
+  void _openAddMeal() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AddMealScreen(
+          mealController: widget.mealController,
+          restaurantController: widget.restaurantController,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final titles = ['Meal Log', 'Restaurants', 'Insights'];
@@ -99,55 +108,92 @@ class _HomeShellState extends State<_HomeShell> {
       InsightsScreen(apiClient: widget.apiClient),
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(titles[_tabIndex]),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Sign Out',
-            onPressed: widget.authController.logout,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 720;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(titles[_tabIndex]),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.logout_rounded),
+                tooltip: 'Sign Out',
+                onPressed: widget.authController.logout,
+              ),
+            ],
           ),
-        ],
-      ),
-      body: pages[_tabIndex],
-      floatingActionButton: _tabIndex == 0
-          ? FloatingActionButton.extended(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => AddMealScreen(
-                      mealController: widget.mealController,
-                      restaurantController: widget.restaurantController,
+          body: isWide
+              ? Row(
+                  children: [
+                    NavigationRail(
+                      selectedIndex: _tabIndex,
+                      onDestinationSelected: (i) =>
+                          setState(() => _tabIndex = i),
+                      labelType: NavigationRailLabelType.all,
+                      leading: Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: FloatingActionButton(
+                          onPressed: _openAddMeal,
+                          tooltip: 'Log Meal',
+                          child: const Icon(Icons.add_rounded),
+                        ),
+                      ),
+                      destinations: const [
+                        NavigationRailDestination(
+                          icon: Icon(Icons.restaurant_menu_outlined),
+                          selectedIcon: Icon(Icons.restaurant_menu),
+                          label: Text('Meals'),
+                        ),
+                        NavigationRailDestination(
+                          icon: Icon(Icons.storefront_outlined),
+                          selectedIcon: Icon(Icons.storefront),
+                          label: Text('Restaurants'),
+                        ),
+                        NavigationRailDestination(
+                          icon: Icon(Icons.insights_outlined),
+                          selectedIcon: Icon(Icons.insights),
+                          label: Text('Insights'),
+                        ),
+                      ],
                     ),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.add),
-              label: const Text('Log Meal'),
-            )
-          : null,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tabIndex,
-        onDestinationSelected: (i) => setState(() => _tabIndex = i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.restaurant_menu_outlined),
-            selectedIcon: Icon(Icons.restaurant_menu),
-            label: 'Meals',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.storefront_outlined),
-            selectedIcon: Icon(Icons.storefront),
-            label: 'Restaurants',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.insights_outlined),
-            selectedIcon: Icon(Icons.insights),
-            label: 'Insights',
-          ),
-        ],
-      ),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: pages[_tabIndex]),
+                  ],
+                )
+              : pages[_tabIndex],
+          floatingActionButton: !isWide && _tabIndex == 0
+              ? FloatingActionButton.extended(
+                  onPressed: _openAddMeal,
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Log Meal'),
+                )
+              : null,
+          bottomNavigationBar: isWide
+              ? null
+              : NavigationBar(
+                  selectedIndex: _tabIndex,
+                  onDestinationSelected: (i) => setState(() => _tabIndex = i),
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.restaurant_menu_outlined),
+                      selectedIcon: Icon(Icons.restaurant_menu),
+                      label: 'Meals',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.storefront_outlined),
+                      selectedIcon: Icon(Icons.storefront),
+                      label: 'Restaurants',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.insights_outlined),
+                      selectedIcon: Icon(Icons.insights),
+                      label: 'Insights',
+                    ),
+                  ],
+                ),
+        );
+      },
     );
   }
 }

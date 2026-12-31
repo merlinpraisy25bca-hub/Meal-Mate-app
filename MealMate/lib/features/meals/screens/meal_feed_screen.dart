@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/widgets/star_rating_bar.dart';
 import '../models/meal_model.dart';
 import '../state/meal_controller.dart';
+import 'meal_detail_screen.dart';
 
 class MealFeedScreen extends StatefulWidget {
   const MealFeedScreen({super.key, required this.mealController});
@@ -35,25 +37,27 @@ class _MealFeedScreenState extends State<MealFeedScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: TextField(
-            controller: _searchController,
-            decoration: InputDecoration(
-              hintText: 'Search restaurants, dishes, or notes...',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _searchController.text.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        _searchController.clear();
-                        _applyFilters();
-                      },
-                    )
-                  : null,
-              border: const OutlineInputBorder(),
-              isDense: true,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: 'Search restaurants, dishes, or notes...',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear_rounded),
+                        onPressed: () {
+                          _searchController.clear();
+                          _applyFilters();
+                        },
+                      )
+                    : null,
+                isDense: true,
+              ),
+              onSubmitted: (_) => _applyFilters(),
             ),
-            onSubmitted: (_) => _applyFilters(),
           ),
         ),
         SizedBox(
@@ -65,8 +69,8 @@ class _MealFeedScreenState extends State<MealFeedScreen> {
               for (final type in [null, 'Breakfast', 'Lunch', 'Dinner', 'Snack'])
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(type ?? 'All'),
+                  child: FilterChip(
+                    label: Text(type ?? 'All Meals'),
                     selected: _selectedMealType == type,
                     onSelected: (_) {
                       setState(() => _selectedMealType = type);
@@ -90,8 +94,14 @@ class _MealFeedScreenState extends State<MealFeedScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      Icon(
+                        Icons.cloud_off_rounded,
+                        size: 48,
+                        color: theme.colorScheme.outline,
+                      ),
+                      const SizedBox(height: 10),
                       Text(ctrl.error!),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
                       FilledButton(
                         onPressed: _applyFilters,
                         child: const Text('Retry'),
@@ -101,21 +111,74 @@ class _MealFeedScreenState extends State<MealFeedScreen> {
                 );
               }
               if (ctrl.meals.isEmpty) {
-                return const Center(
-                  child: Text('No meals logged yet. Tap + to add your first meal!'),
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.lunch_dining_outlined,
+                          size: 56,
+                          color: theme.colorScheme.primary.withValues(alpha: 0.6),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'No meals logged yet',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Tap "Log Meal" to record your first restaurant visit.',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
                 );
               }
               return RefreshIndicator(
                 onRefresh: () async => _applyFilters(),
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: ctrl.meals.length,
-                  itemBuilder: (context, index) {
-                    final meal = ctrl.meals[index];
-                    return _MealCard(
-                      meal: meal,
-                      theme: theme,
-                      onDelete: () => ctrl.deleteMeal(meal.id),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth;
+                    final crossAxisCount = width >= 1100
+                        ? 3
+                        : width >= 720
+                            ? 2
+                            : 1;
+
+                    if (crossAxisCount == 1) {
+                      return ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
+                        itemCount: ctrl.meals.length,
+                        itemBuilder: (context, index) => _MealCard(
+                          meal: ctrl.meals[index],
+                          theme: theme,
+                          onTap: () => _openDetail(ctrl.meals[index]),
+                        ),
+                      );
+                    }
+
+                    return GridView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: crossAxisCount,
+                        crossAxisSpacing: 14,
+                        mainAxisSpacing: 14,
+                        mainAxisExtent: 215,
+                      ),
+                      itemCount: ctrl.meals.length,
+                      itemBuilder: (context, index) => _MealCard(
+                        meal: ctrl.meals[index],
+                        theme: theme,
+                        onTap: () => _openDetail(ctrl.meals[index]),
+                      ),
                     );
                   },
                 ),
@@ -126,93 +189,143 @@ class _MealFeedScreenState extends State<MealFeedScreen> {
       ],
     );
   }
+
+  void _openDetail(MealLogModel meal) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => MealDetailScreen(
+          meal: meal,
+          mealController: widget.mealController,
+        ),
+      ),
+    );
+  }
 }
 
 class _MealCard extends StatelessWidget {
   const _MealCard({
     required this.meal,
     required this.theme,
-    required this.onDelete,
+    required this.onTap,
   });
 
   final MealLogModel meal;
   final ThemeData theme;
-  final VoidCallback onDelete;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final date = '${meal.visitedAt.year}-${meal.visitedAt.month.toString().padLeft(2, '0')}-${meal.visitedAt.day.toString().padLeft(2, '0')}';
+    final date =
+        '${meal.visitedAt.year}-${meal.visitedAt.month.toString().padLeft(2, '0')}-${meal.visitedAt.day.toString().padLeft(2, '0')}';
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    meal.restaurantName,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: theme.colorScheme.primaryContainer,
+                    foregroundColor: theme.colorScheme.onPrimaryContainer,
+                    child: Text(
+                      meal.restaurantName.isNotEmpty
+                          ? meal.restaurantName[0].toUpperCase()
+                          : 'M',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
-                ),
-                Chip(
-                  label: Text('${meal.overallRating.toStringAsFixed(1)} ★'),
-                  visualDensity: VisualDensity.compact,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline, size: 20),
-                  onPressed: onDelete,
-                  tooltip: 'Delete meal',
-                ),
-              ],
-            ),
-            Text(
-              '${meal.mealType} · ${meal.restaurantCuisine} · $date'
-              '${meal.totalCost != null ? ' · \$${meal.totalCost!.toStringAsFixed(2)}' : ''}',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            if (meal.dishes.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: meal.dishes
-                    .map(
-                      (d) => Chip(
-                        label: Text('${d.name} (${d.rating.toStringAsFixed(1)}★)'),
-                        visualDensity: VisualDensity.compact,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          meal.restaurantName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          '${meal.mealType} · ${meal.restaurantCuisine} · $date',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (meal.totalCost != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
                       ),
-                    )
-                    .toList(),
-              ),
-            ],
-            if (meal.notes != null && meal.notes!.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(meal.notes!),
-            ],
-            if (meal.tags.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                children: meal.tags
-                    .map(
-                      (t) => Text(
-                        '#$t',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.primary,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.secondaryContainer,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '\$${meal.totalCost!.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.onSecondaryContainer,
                         ),
                       ),
-                    )
-                    .toList(),
+                    ),
+                ],
               ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  StarRatingBar(rating: meal.overallRating, size: 18),
+                  const SizedBox(width: 6),
+                  Text(
+                    meal.overallRating.toStringAsFixed(1),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              if (meal.dishes.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: meal.dishes
+                      .take(3)
+                      .map(
+                        (d) => Chip(
+                          label: Text(d.name),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
+              if (meal.notes != null && meal.notes!.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  meal.notes!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

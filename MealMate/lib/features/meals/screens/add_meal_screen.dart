@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/widgets/star_rating_bar.dart';
 import '../../restaurants/models/restaurant_model.dart';
 import '../../restaurants/state/restaurant_controller.dart';
 import '../models/meal_model.dart';
@@ -140,152 +141,183 @@ class _AddMealScreenState extends State<AddMealScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Log a Meal')),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            ListenableBuilder(
-              listenable: widget.restaurantController,
-              builder: (context, _) {
-                final items = widget.restaurantController.restaurants;
-                return Row(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                ListenableBuilder(
+                  listenable: widget.restaurantController,
+                  builder: (context, _) {
+                    final items = widget.restaurantController.restaurants;
+                    return Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<int>(
+                            initialValue: _selectedRestaurantId,
+                            decoration: const InputDecoration(
+                              labelText: 'Restaurant',
+                            ),
+                            items: items
+                                .map(
+                                  (r) => DropdownMenuItem(
+                                    value: r.id,
+                                    child: Text('${r.name} (${r.cuisine})'),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (v) =>
+                                setState(() => _selectedRestaurantId = v),
+                            validator: (v) => v == null
+                                ? 'Select or add a restaurant'
+                                : null,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton.filledTonal(
+                          onPressed: _quickAddRestaurant,
+                          icon: const Icon(Icons.add_business_rounded),
+                          tooltip: 'Add Restaurant',
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Meal Type',
+                  style: theme.textTheme.labelLarge,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: const [
+                    'Breakfast',
+                    'Lunch',
+                    'Dinner',
+                    'Snack',
+                    'Dessert',
+                  ]
+                      .map(
+                        (t) => ChoiceChip(
+                          label: Text(t),
+                          selected: _mealType == t,
+                          onSelected: (_) => setState(() => _mealType = t),
+                        ),
+                      )
+                      .toList(),
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        const Text(
+                          'Rating',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        const Spacer(),
+                        StarRatingBar(
+                          rating: _overallRating,
+                          size: 30,
+                          onChanged: (v) => setState(() => _overallRating = v),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          _overallRating.toStringAsFixed(1),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _costController,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                    labelText: 'Total Cost (optional)',
+                    prefixText: '\$ ',
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
                   children: [
                     Expanded(
-                      child: DropdownButtonFormField<int>(
-                        initialValue: _selectedRestaurantId,
+                      child: TextField(
+                        controller: _dishNameController,
+                        onSubmitted: (_) => _addDish(),
                         decoration: const InputDecoration(
-                          labelText: 'Restaurant',
-                          border: OutlineInputBorder(),
+                          labelText: 'Add Dish Ordered',
                         ),
-                        items: items
-                            .map(
-                              (r) => DropdownMenuItem(
-                                value: r.id,
-                                child: Text('${r.name} (${r.cuisine})'),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (v) =>
-                            setState(() => _selectedRestaurantId = v),
-                        validator: (v) =>
-                            v == null ? 'Select or add a restaurant' : null,
                       ),
                     ),
                     const SizedBox(width: 8),
                     IconButton.filledTonal(
-                      onPressed: _quickAddRestaurant,
-                      icon: const Icon(Icons.add_business),
-                      tooltip: 'Add Restaurant',
+                      onPressed: _addDish,
+                      icon: const Icon(Icons.add_rounded),
                     ),
                   ],
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: _mealType,
-              decoration: const InputDecoration(
-                labelText: 'Meal Type',
-                border: OutlineInputBorder(),
-              ),
-              items: const ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert']
-                  .map((t) => DropdownMenuItem(value: t, child: Text(t)))
-                  .toList(),
-              onChanged: (v) => setState(() => _mealType = v ?? 'Dinner'),
-            ),
-            const SizedBox(height: 16),
-            Text('Overall Rating: ${_overallRating.toStringAsFixed(1)} ★'),
-            Slider(
-              value: _overallRating,
-              min: 1,
-              max: 5,
-              divisions: 8,
-              label: _overallRating.toStringAsFixed(1),
-              onChanged: (v) => setState(() => _overallRating = v),
-            ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _costController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Total Cost (optional)',
-                prefixText: '\$ ',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _dishNameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Add Dish Ordered',
-                      border: OutlineInputBorder(),
-                    ),
+                ),
+                if (_dishes.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: _dishes
+                        .asMap()
+                        .entries
+                        .map(
+                          (entry) => InputChip(
+                            label: Text(entry.value.name),
+                            onDeleted: () =>
+                                setState(() => _dishes.removeAt(entry.key)),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _tagsController,
+                  decoration: const InputDecoration(
+                    labelText: 'Tags (comma-separated)',
+                    hintText: 'spicy, date-night, cozy',
                   ),
                 ),
-                const SizedBox(width: 8),
-                IconButton.filledTonal(
-                  onPressed: _addDish,
-                  icon: const Icon(Icons.add),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _notesController,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'Notes',
+                  ),
+                ),
+                const SizedBox(height: 22),
+                FilledButton(
+                  onPressed: _submitting ? null : _submit,
+                  child: _submitting
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Save Meal Log'),
                 ),
               ],
             ),
-            if (_dishes.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: _dishes
-                    .asMap()
-                    .entries
-                    .map(
-                      (entry) => InputChip(
-                        label: Text(entry.value.name),
-                        onDeleted: () =>
-                            setState(() => _dishes.removeAt(entry.key)),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ],
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _tagsController,
-              decoration: const InputDecoration(
-                labelText: 'Tags (comma-separated)',
-                hintText: 'spicy, date-night, cozy',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _notesController,
-              maxLines: 3,
-              decoration: const InputDecoration(
-                labelText: 'Notes',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _submitting ? null : _submit,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                child: _submitting
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Save Meal Log'),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
