@@ -27,6 +27,28 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     _meal = widget.meal;
   }
 
+  Future<void> _updateRating(double rating) async {
+    final updated =
+        await widget.mealController.updateMealRating(_meal.id, rating);
+    if (!mounted) return;
+    if (updated != null) {
+      setState(() => _meal = updated);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Updated rating to ${rating.toStringAsFixed(1)} ★'),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.mealController.error ?? 'Failed to update rating',
+          ),
+        ),
+      );
+    }
+  }
+
   Future<void> _editNotes() async {
     final controller = TextEditingController(text: _meal.notes ?? '');
     final saved = await showDialog<String>(
@@ -165,7 +187,11 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                       const SizedBox(height: 16),
                       Row(
                         children: [
-                          StarRatingBar(rating: _meal.overallRating, size: 28),
+                          StarRatingBar(
+                            rating: _meal.overallRating,
+                            size: 28,
+                            onChanged: _updateRating,
+                          ),
                           const SizedBox(width: 10),
                           Text(
                             _meal.overallRating.toStringAsFixed(1),

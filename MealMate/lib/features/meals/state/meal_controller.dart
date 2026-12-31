@@ -81,10 +81,20 @@ class MealController extends ChangeNotifier {
   }
 
   Future<MealLogModel?> updateMealNotes(int mealId, String notes) async {
+    return _updateMeal(mealId, {'notes': notes.trim()});
+  }
+
+  Future<MealLogModel?> updateMealRating(int mealId, double rating) async {
+    return _updateMeal(mealId, {'overall_rating': rating});
+  }
+
+  Future<MealLogModel?> _updateMeal(
+    int mealId,
+    Map<String, dynamic> body,
+  ) async {
     try {
-      final data = await _api.put('/meals/$mealId', body: {
-        'notes': notes.trim(),
-      }) as Map<String, dynamic>;
+      final data = await _api.put('/meals/$mealId', body: body)
+          as Map<String, dynamic>;
       final updated = MealLogModel.fromJson(data);
       meals = [
         for (final m in meals) if (m.id == updated.id) updated else m,
