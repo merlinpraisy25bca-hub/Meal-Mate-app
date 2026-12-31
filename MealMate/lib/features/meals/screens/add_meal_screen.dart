@@ -113,6 +113,8 @@ class _AddMealScreenState extends State<AddMealScreen> {
     if (created != null) {
       setState(() => _selectedRestaurantId = created.id);
     }
+    nameCtrl.dispose();
+    cuisineCtrl.dispose();
   }
 
   Future<void> _pickDate() async {
@@ -222,11 +224,16 @@ class _AddMealScreenState extends State<AddMealScreen> {
                   listenable: widget.restaurantController,
                   builder: (context, _) {
                     final items = widget.restaurantController.restaurants;
+                    final validIds = items.map((r) => r.id).toSet();
+                    final safeRestaurantId = validIds.contains(_selectedRestaurantId)
+                        ? _selectedRestaurantId
+                        : null;
                     return Row(
                       children: [
                         Expanded(
                           child: DropdownButtonFormField<int>(
-                            initialValue: _selectedRestaurantId,
+                            key: ValueKey(safeRestaurantId),
+                            initialValue: safeRestaurantId,
                             decoration: const InputDecoration(
                               labelText: 'Restaurant',
                             ),

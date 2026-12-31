@@ -142,8 +142,14 @@ class _MealFeedScreenState extends State<MealFeedScreen> {
                     builder: (context, _) {
                       final restaurants =
                           widget.restaurantController.restaurants;
+                      final validIds = restaurants.map((r) => r.id).toSet();
+                      final safeRestaurantId =
+                          validIds.contains(_selectedRestaurantId)
+                              ? _selectedRestaurantId
+                              : null;
                       return DropdownButtonFormField<int?>(
-                        initialValue: _selectedRestaurantId,
+                        key: ValueKey(safeRestaurantId),
+                        initialValue: safeRestaurantId,
                         isDense: true,
                         decoration: const InputDecoration(
                           labelText: 'Restaurant',
