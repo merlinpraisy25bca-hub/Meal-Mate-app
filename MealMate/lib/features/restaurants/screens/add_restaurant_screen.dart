@@ -92,9 +92,14 @@ class _AddRestaurantScreenState extends State<AddRestaurantScreen> {
                     hintText: 'e.g. Noodle House',
                     prefixIcon: Icon(Icons.storefront_rounded),
                   ),
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Enter a restaurant name'
-                      : null,
+                  validator: (v) {
+                    final trimmed = v?.trim() ?? '';
+                    if (trimmed.isEmpty) return 'Enter a restaurant name';
+                    if (trimmed.length < 2) {
+                      return 'Name must be at least 2 characters';
+                    }
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 16),
                 TextFormField(

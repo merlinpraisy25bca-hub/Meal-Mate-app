@@ -1,13 +1,25 @@
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+MealTypeLiteral = Literal["Breakfast", "Lunch", "Dinner", "Snack", "Dessert"]
 
 
 # --- Auth ---
 class UserCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     email: EmailStr
     password: str = Field(min_length=6, max_length=128)
-    display_name: str = Field(min_length=1, max_length=120)
+    display_name: str = Field(min_length=2, max_length=120)
+
+    @field_validator("display_name")
+    @classmethod
+    def _non_blank_name(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Display name cannot be blank")
+        return v.strip()
 
 
 class UserLogin(BaseModel):
@@ -32,8 +44,10 @@ class TokenOut(BaseModel):
 
 # --- Restaurants ---
 class RestaurantBase(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: str = Field(min_length=1, max_length=200)
-    cuisine: str = Field(default="General", max_length=100)
+    cuisine: str = Field(default="General", min_length=1, max_length=100)
     address: str | None = Field(default=None, max_length=300)
     price_tier: int = Field(default=2, ge=1, le=4)
     is_wishlist: bool = False
@@ -92,12 +106,14 @@ class TagOut(BaseModel):
 
 # --- Meal Logs ---
 class MealLogBase(BaseModel):
-    restaurant_id: int
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    restaurant_id: int = Field(gt=0)
     visited_at: datetime | None = None
-    meal_type: str = Field(default="Dinner", max_length=40)
+    meal_type: MealTypeLiteral = "Dinner"
     overall_rating: float = Field(ge=1.0, le=5.0)
     total_cost: float | None = Field(default=None, ge=0)
-    notes: str | None = None
+    notes: str | None = Field(default=None, max_length=2000)
 
 
 class MealLogCreate(MealLogBase):
@@ -106,12 +122,14 @@ class MealLogCreate(MealLogBase):
 
 
 class MealLogUpdate(BaseModel):
-    restaurant_id: int | None = None
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    restaurant_id: int | None = Field(default=None, gt=0)
     visited_at: datetime | None = None
-    meal_type: str | None = Field(default=None, max_length=40)
+    meal_type: MealTypeLiteral | None = None
     overall_rating: float | None = Field(default=None, ge=1.0, le=5.0)
     total_cost: float | None = Field(default=None, ge=0)
-    notes: str | None = None
+    notes: str | None = Field(default=None, max_length=2000)
     dishes: list[DishIn] | None = None
     tags: list[str] | None = None
 

@@ -330,6 +330,14 @@ class _AddMealScreenState extends State<AddMealScreen> {
                     labelText: 'Total Cost (optional)',
                     prefixText: '\$ ',
                   ),
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return null;
+                    final parsed = double.tryParse(v.trim());
+                    if (parsed == null || parsed < 0) {
+                      return 'Enter a valid non-negative amount';
+                    }
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 14),
                 Row(
@@ -381,6 +389,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
                 TextFormField(
                   controller: _notesController,
                   maxLines: 3,
+                  maxLength: 2000,
                   decoration: const InputDecoration(
                     labelText: 'Notes',
                   ),
