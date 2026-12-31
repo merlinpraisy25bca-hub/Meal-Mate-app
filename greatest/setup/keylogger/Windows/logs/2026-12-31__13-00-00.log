@@ -59,3 +59,7 @@ git_push
 [CAPSLOCK]A[CAPSLOCK]dd_a_sec[BACKSPACE]rach_feature_to_find_melas_by_restauran_[BACKSPACE]t_name_and_food_names.[BACKSPACE][BACKSPACE]argit_add_.
 git_vo[BACKSPACE][BACKSPACE]commit_[RSHIFT]-[BACKSPACE]-m_[RSHIFT]'food_names[RSHIFT]'
 git_psh[BACKSPACE][BACKSPACE]ush
+[CAPSLOCK]A[CAPSLOCK]llow_users_to_edit_existing_meal_records_and_update_h[BACKSPACE]them_in_[CAPSLOCK]SQ[CAPSLOCK][CAPSLOCK]L[CAPSLOCK]ite.a[BACKSPACE]git_add_.
+git_commit_-m_[RSHIFT]'existing_mr[BACKSPACE]eal[RSHIFT]'
+git_push
+[CAPSLOCK]A[CAPSLOCK]dd_a_

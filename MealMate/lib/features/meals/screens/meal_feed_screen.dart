@@ -183,6 +183,8 @@ class _MealFeedScreenState extends State<MealFeedScreen> {
                           meal: ctrl.meals[index],
                           theme: theme,
                           onTap: () => _openDetail(ctrl.meals[index]),
+                          onDelete: () =>
+                              _confirmAndDelete(ctrl.meals[index]),
                         ),
                       );
                     }
@@ -200,6 +202,7 @@ class _MealFeedScreenState extends State<MealFeedScreen> {
                         meal: ctrl.meals[index],
                         theme: theme,
                         onTap: () => _openDetail(ctrl.meals[index]),
+                        onDelete: () => _confirmAndDelete(ctrl.meals[index]),
                       ),
                     );
                   },
@@ -209,6 +212,40 @@ class _MealFeedScreenState extends State<MealFeedScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Future<void> _confirmAndDelete(MealLogModel meal) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Meal Log?'),
+        content: Text(
+          'Are you sure you want to remove your visit to ${meal.restaurantName}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final ok = await widget.mealController.deleteMeal(meal.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'Deleted meal at ${meal.restaurantName}'
+              : (widget.mealController.error ?? 'Failed to delete meal'),
+        ),
+      ),
     );
   }
 
@@ -230,11 +267,13 @@ class _MealCard extends StatelessWidget {
     required this.meal,
     required this.theme,
     required this.onTap,
+    required this.onDelete,
   });
 
   final MealLogModel meal;
   final ThemeData theme;
   final VoidCallback onTap;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -305,6 +344,11 @@ class _MealCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                    tooltip: 'Delete meal',
+                    onPressed: onDelete,
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
