@@ -9,11 +9,13 @@ class InsightsScreen extends StatefulWidget {
     required this.apiClient,
     this.displayName,
     this.onLogMeal,
+    this.onViewMeals,
   });
 
   final ApiClient apiClient;
   final String? displayName;
   final VoidCallback? onLogMeal;
+  final VoidCallback? onViewMeals;
 
   @override
   State<InsightsScreen> createState() => _InsightsScreenState();
@@ -113,14 +115,31 @@ class _InsightsScreenState extends State<InsightsScreen> {
                             ],
                           ),
                         ),
-                        if (widget.onLogMeal != null) ...[
-                          const SizedBox(width: 12),
-                          FilledButton.tonalIcon(
-                            onPressed: widget.onLogMeal,
-                            icon: const Icon(Icons.add_rounded),
-                            label: const Text('Log Meal'),
-                          ),
-                        ],
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            if (widget.onLogMeal != null)
+                              FilledButton.tonalIcon(
+                                onPressed: widget.onLogMeal,
+                                icon: const Icon(Icons.add_rounded),
+                                label: const Text('Log Meal'),
+                              ),
+                            if (widget.onViewMeals != null) ...[
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                onPressed: widget.onViewMeals,
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  side: BorderSide(
+                                    color: Colors.white.withValues(alpha: 0.7),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.history_rounded),
+                                label: const Text('Meal History'),
+                              ),
+                            ],
+                          ],
+                        ),
                       ],
                     ),
                   ),

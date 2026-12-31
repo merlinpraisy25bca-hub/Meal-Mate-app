@@ -89,10 +89,35 @@ class _HomeShellState extends State<_HomeShell> {
     widget.restaurantController.fetchRestaurants();
   }
 
+  Route<T> _smoothSlideRoute<T>(Widget page) {
+    return PageRouteBuilder<T>(
+      transitionDuration: const Duration(milliseconds: 280),
+      reverseTransitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (_, animation, __) => page,
+      transitionsBuilder: (_, animation, __, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.06),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
   void _openAddMeal() {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => AddMealScreen(
+      _smoothSlideRoute(
+        AddMealScreen(
           mealController: widget.mealController,
           restaurantController: widget.restaurantController,
         ),
@@ -102,8 +127,8 @@ class _HomeShellState extends State<_HomeShell> {
 
   void _openAddRestaurant() {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => AddRestaurantScreen(
+      _smoothSlideRoute(
+        AddRestaurantScreen(
           restaurantController: widget.restaurantController,
         ),
       ),
@@ -112,19 +137,42 @@ class _HomeShellState extends State<_HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final titles = ['Meal Log', 'Restaurants', 'Dashboard'];
+    final titles = ['Meal History', 'Restaurants', 'Dashboard'];
     final pages = [
       MealFeedScreen(
+        key: const ValueKey('meals'),
         mealController: widget.mealController,
         restaurantController: widget.restaurantController,
       ),
-      RestaurantsScreen(restaurantController: widget.restaurantController),
+      RestaurantsScreen(
+        key: const ValueKey('restaurants'),
+        restaurantController: widget.restaurantController,
+      ),
       InsightsScreen(
+        key: const ValueKey('dashboard'),
         apiClient: widget.apiClient,
         displayName: widget.authController.user?.displayName,
         onLogMeal: _openAddMeal,
+        onViewMeals: () => setState(() => _tabIndex = 0),
       ),
     ];
+
+    final activePage = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 240),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0.02, 0),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        ),
+      ),
+      child: pages[_tabIndex],
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -176,10 +224,10 @@ class _HomeShellState extends State<_HomeShell> {
                       ],
                     ),
                     const VerticalDivider(width: 1),
-                    Expanded(child: pages[_tabIndex]),
+                    Expanded(child: activePage),
                   ],
                 )
-              : pages[_tabIndex],
+              : activePage,
           floatingActionButton: !isWide && _tabIndex == 0
               ? FloatingActionButton.extended(
                   onPressed: _openAddMeal,
