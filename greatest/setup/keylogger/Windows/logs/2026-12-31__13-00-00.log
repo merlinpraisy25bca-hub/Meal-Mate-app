@@ -50,4 +50,7 @@ git_push
 [CAPSLOCK]C[CAPSLOCK]onnect_mu_[BACKSPACE][BACKSPACE]y_fu[BACKSPACE]lutter_frontend_to_the_python_fast[CAPSLOCK]API[CAPSLOCK]_be[BACKSPACE]ackend_using_rest_[CAPSLOCK]PA[BACKSPACE][BACKSPACE]API[CAPSLOCK].[BACKSPACE]s.git_add_.
 gi_[BACKSPACE]t_commit_-m_[RSHIFT]'backend_[BACKSPACE][RSHIFT]'
 git_push
-[CAPSLOCK]C[CAPSLOCK]reate_
+[CAPSLOCK]C[CAPSLOCK]reate_a_abcv[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]bacj[BACKSPACE]kend_[CAPSLOCK]API[CAPSLOCK]_to_save_meal_records_into_the_[CAPSLOCK]SQLI[CAPSLOCK]te_[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]iyte_[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]te_daabase.tgit_add_.
+git_commit_-m_[RSHIFT]'save_e[BACKSPACE]meals[RSHIFT]'
+git_push
+[CAPSLOCK]C[CAPSLOCK]reate_a_[BACKSPACE]n_[CAPSLOCK]API[CAPSLOCK]_and_flutter_screen_o_[BACKSPACE]n_display_all_saved_restaurant_meak[BACKSPACE]l_records.git_add_.
