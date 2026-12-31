@@ -1,0 +1,293 @@
+import 'package:flutter/material.dart';
+
+import '../../restaurants/models/restaurant_model.dart';
+import '../../restaurants/state/restaurant_controller.dart';
+import '../models/meal_model.dart';
+import '../state/meal_controller.dart';
+
+class AddMealScreen extends StatefulWidget {
+  const AddMealScreen({
+    super.key,
+    required this.mealController,
+    required this.restaurantController,
+  });
+
+  final MealController mealController;
+  final RestaurantController restaurantController;
+
+  @override
+  State<AddMealScreen> createState() => _AddMealScreenState();
+}
+
+class _AddMealScreenState extends State<AddMealScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _costController = TextEditingController();
+  final _notesController = TextEditingController();
+  final _tagsController = TextEditingController();
+  final _dishNameController = TextEditingController();
+
+  int? _selectedRestaurantId;
+  String _mealType = 'Dinner';
+  double _overallRating = 4.0;
+  final List<DishModel> _dishes = [];
+  bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final list = widget.restaurantController.restaurants;
+    if (list.isNotEmpty) {
+      _selectedRestaurantId = list.first.id;
+    }
+  }
+
+  @override
+  void dispose() {
+    _costController.dispose();
+    _notesController.dispose();
+    _tagsController.dispose();
+    _dishNameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _quickAddRestaurant() async {
+    final nameCtrl = TextEditingController();
+    final cuisineCtrl = TextEditingController(text: 'General');
+    final created = await showDialog<RestaurantModel>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('New Restaurant'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameCtrl,
+              decoration: const InputDecoration(labelText: 'Restaurant Name'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: cuisineCtrl,
+              decoration: const InputDecoration(labelText: 'Cuisine'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              if (nameCtrl.text.trim().isEmpty) return;
+              final res = await widget.restaurantController.createRestaurant(
+                name: nameCtrl.text,
+                cuisine: cuisineCtrl.text,
+              );
+              if (ctx.mounted) Navigator.pop(ctx, res);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (created != null) {
+      setState(() => _selectedRestaurantId = created.id);
+    }
+  }
+
+  void _addDish() {
+    final name = _dishNameController.text.trim();
+    if (name.isEmpty) return;
+    setState(() {
+      _dishes.add(DishModel(name: name, rating: _overallRating));
+      _dishNameController.clear();
+    });
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate() || _selectedRestaurantId == null) {
+      return;
+    }
+    setState(() => _submitting = true);
+    final tags = _tagsController.text
+        .split(',')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    final cost = double.tryParse(_costController.text.trim());
+
+    final ok = await widget.mealController.createMeal(
+      restaurantId: _selectedRestaurantId!,
+      mealType: _mealType,
+      overallRating: _overallRating,
+      totalCost: cost,
+      notes: _notesController.text,
+      dishes: _dishes,
+      tags: tags,
+    );
+    if (!mounted) return;
+    setState(() => _submitting = false);
+    if (ok) {
+      Navigator.pop(context);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(widget.mealController.error ?? 'Failed to save meal'),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Log a Meal')),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            ListenableBuilder(
+              listenable: widget.restaurantController,
+              builder: (context, _) {
+                final items = widget.restaurantController.restaurants;
+                return Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<int>(
+                        initialValue: _selectedRestaurantId,
+                        decoration: const InputDecoration(
+                          labelText: 'Restaurant',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: items
+                            .map(
+                              (r) => DropdownMenuItem(
+                                value: r.id,
+                                child: Text('${r.name} (${r.cuisine})'),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (v) =>
+                            setState(() => _selectedRestaurantId = v),
+                        validator: (v) =>
+                            v == null ? 'Select or add a restaurant' : null,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton.filledTonal(
+                      onPressed: _quickAddRestaurant,
+                      icon: const Icon(Icons.add_business),
+                      tooltip: 'Add Restaurant',
+                    ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              initialValue: _mealType,
+              decoration: const InputDecoration(
+                labelText: 'Meal Type',
+                border: OutlineInputBorder(),
+              ),
+              items: const ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert']
+                  .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                  .toList(),
+              onChanged: (v) => setState(() => _mealType = v ?? 'Dinner'),
+            ),
+            const SizedBox(height: 16),
+            Text('Overall Rating: ${_overallRating.toStringAsFixed(1)} ★'),
+            Slider(
+              value: _overallRating,
+              min: 1,
+              max: 5,
+              divisions: 8,
+              label: _overallRating.toStringAsFixed(1),
+              onChanged: (v) => setState(() => _overallRating = v),
+            ),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: _costController,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(
+                labelText: 'Total Cost (optional)',
+                prefixText: '\$ ',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _dishNameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Add Dish Ordered',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton.filledTonal(
+                  onPressed: _addDish,
+                  icon: const Icon(Icons.add),
+                ),
+              ],
+            ),
+            if (_dishes.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: _dishes
+                    .asMap()
+                    .entries
+                    .map(
+                      (entry) => InputChip(
+                        label: Text(entry.value.name),
+                        onDeleted: () =>
+                            setState(() => _dishes.removeAt(entry.key)),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ],
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _tagsController,
+              decoration: const InputDecoration(
+                labelText: 'Tags (comma-separated)',
+                hintText: 'spicy, date-night, cozy',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _notesController,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'Notes',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: _submitting ? null : _submit,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: _submitting
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Save Meal Log'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
