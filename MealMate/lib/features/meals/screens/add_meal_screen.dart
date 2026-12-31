@@ -29,6 +29,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
 
   int? _selectedRestaurantId;
   String _mealType = 'Dinner';
+  DateTime _visitedAt = DateTime.now();
   double _overallRating = 4.0;
   final List<DishModel> _dishes = [];
   bool _submitting = false;
@@ -96,6 +97,26 @@ class _AddMealScreenState extends State<AddMealScreen> {
     }
   }
 
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _visitedAt,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now().add(const Duration(days: 1)),
+    );
+    if (picked != null) {
+      setState(() {
+        _visitedAt = DateTime(
+          picked.year,
+          picked.month,
+          picked.day,
+          _visitedAt.hour,
+          _visitedAt.minute,
+        );
+      });
+    }
+  }
+
   void _addDish() {
     final name = _dishNameController.text.trim();
     if (name.isEmpty) return;
@@ -121,6 +142,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
       restaurantId: _selectedRestaurantId!,
       mealType: _mealType,
       overallRating: _overallRating,
+      visitedAt: _visitedAt,
       totalCost: cost,
       notes: _notesController.text,
       dishes: _dishes,
@@ -215,6 +237,20 @@ class _AddMealScreenState extends State<AddMealScreen> {
                       .toList(),
                 ),
                 const SizedBox(height: 16),
+                InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: _pickDate,
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      labelText: 'Date Visited',
+                      prefixIcon: Icon(Icons.calendar_today_rounded),
+                    ),
+                    child: Text(
+                      '${_visitedAt.year}-${_visitedAt.month.toString().padLeft(2, '0')}-${_visitedAt.day.toString().padLeft(2, '0')}',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(14),
@@ -259,7 +295,8 @@ class _AddMealScreenState extends State<AddMealScreen> {
                         controller: _dishNameController,
                         onSubmitted: (_) => _addDish(),
                         decoration: const InputDecoration(
-                          labelText: 'Add Dish Ordered',
+                          labelText: 'Food / Dish Name',
+                          hintText: 'e.g. Tonkotsu Ramen',
                         ),
                       ),
                     ),
