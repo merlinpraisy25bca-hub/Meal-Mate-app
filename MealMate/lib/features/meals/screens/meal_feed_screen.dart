@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/star_rating_bar.dart';
@@ -17,11 +19,19 @@ class MealFeedScreen extends StatefulWidget {
 class _MealFeedScreenState extends State<MealFeedScreen> {
   final _searchController = TextEditingController();
   String? _selectedMealType;
+  Timer? _debounce;
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onSearchChanged(String _) {
+    setState(() {});
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), _applyFilters);
   }
 
   void _applyFilters() {
@@ -43,20 +53,26 @@ class _MealFeedScreenState extends State<MealFeedScreen> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search restaurants, dishes, or notes...',
+                hintText: 'Search by restaurant or food name...',
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear_rounded),
                         onPressed: () {
+                          _debounce?.cancel();
                           _searchController.clear();
+                          setState(() {});
                           _applyFilters();
                         },
                       )
                     : null,
                 isDense: true,
               ),
-              onSubmitted: (_) => _applyFilters(),
+              onChanged: _onSearchChanged,
+              onSubmitted: (_) {
+                _debounce?.cancel();
+                _applyFilters();
+              },
             ),
           ),
         ),
