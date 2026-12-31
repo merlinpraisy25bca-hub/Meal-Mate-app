@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# SQLite & uploads
+*.db
+uploads/*
+!uploads/.gitkeep
+.env
