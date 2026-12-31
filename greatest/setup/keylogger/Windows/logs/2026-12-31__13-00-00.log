@@ -62,4 +62,6 @@ git_psh[BACKSPACE][BACKSPACE]ush
 [CAPSLOCK]A[CAPSLOCK]llow_users_to_edit_existing_meal_records_and_update_h[BACKSPACE]them_in_[CAPSLOCK]SQ[CAPSLOCK][CAPSLOCK]L[CAPSLOCK]ite.a[BACKSPACE]git_add_.
 git_commit_-m_[RSHIFT]'existing_mr[BACKSPACE]eal[RSHIFT]'
 git_push
-[CAPSLOCK]A[CAPSLOCK]dd_a_
+[CAPSLOCK]A[CAPSLOCK]dd_a_delete_feature_wiht[BACKSPACE][BACKSPACE]th_confirmation_before_removing_a_meal_record.git_add_.
+git_commit_-m_[RSHIFT]'delete_feature_[BACKSPACE][RSHIFT]'
+git_push

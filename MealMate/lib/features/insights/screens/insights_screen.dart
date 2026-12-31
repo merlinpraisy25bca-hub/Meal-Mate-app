@@ -4,9 +4,16 @@ import '../../../core/network/api_client.dart';
 import '../models/stats_model.dart';
 
 class InsightsScreen extends StatefulWidget {
-  const InsightsScreen({super.key, required this.apiClient});
+  const InsightsScreen({
+    super.key,
+    required this.apiClient,
+    this.displayName,
+    this.onLogMeal,
+  });
 
   final ApiClient apiClient;
+  final String? displayName;
+  final VoidCallback? onLogMeal;
 
   @override
   State<InsightsScreen> createState() => _InsightsScreenState();
@@ -68,6 +75,56 @@ class _InsightsScreenState extends State<InsightsScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          theme.colorScheme.primary,
+                          theme.colorScheme.tertiary,
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                widget.displayName != null
+                                    ? 'Welcome back, ${widget.displayName}'
+                                    : 'Meal Mate Dashboard',
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Your dining summary across restaurants, meals, and ratings.',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (widget.onLogMeal != null) ...[
+                          const SizedBox(width: 12),
+                          FilledButton.tonalIcon(
+                            onPressed: widget.onLogMeal,
+                            icon: const Icon(Icons.add_rounded),
+                            label: const Text('Log Meal'),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final cols = constraints.maxWidth >= 640 ? 4 : 2;
@@ -80,26 +137,26 @@ class _InsightsScreenState extends State<InsightsScreen> {
                         childAspectRatio: cols == 4 ? 1.5 : 1.7,
                         children: [
                           _StatTile(
-                            label: 'Meals Logged',
+                            label: 'Total Meals',
                             value: '${stats.totalMeals}',
                             icon: Icons.restaurant_rounded,
                           ),
                           _StatTile(
-                            label: 'Restaurants',
+                            label: 'Restaurants Visited',
                             value: '${stats.totalRestaurants}',
                             icon: Icons.storefront_rounded,
+                          ),
+                          _StatTile(
+                            label: 'Average Rating',
+                            value: stats.avgRating != null
+                                ? '${stats.avgRating!.toStringAsFixed(1)} ★'
+                                : '-',
+                            icon: Icons.star_rounded,
                           ),
                           _StatTile(
                             label: 'Total Spend',
                             value: '\$${stats.totalSpend.toStringAsFixed(2)}',
                             icon: Icons.payments_outlined,
-                          ),
-                          _StatTile(
-                            label: 'Avg Rating',
-                            value: stats.avgRating != null
-                                ? '${stats.avgRating!.toStringAsFixed(1)} ★'
-                                : '-',
-                            icon: Icons.star_rounded,
                           ),
                         ],
                       );

@@ -112,14 +112,18 @@ class _HomeShellState extends State<_HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final titles = ['Meal Log', 'Restaurants', 'Insights'];
+    final titles = ['Meal Log', 'Restaurants', 'Dashboard'];
     final pages = [
       MealFeedScreen(
         mealController: widget.mealController,
         restaurantController: widget.restaurantController,
       ),
       RestaurantsScreen(restaurantController: widget.restaurantController),
-      InsightsScreen(apiClient: widget.apiClient),
+      InsightsScreen(
+        apiClient: widget.apiClient,
+        displayName: widget.authController.user?.displayName,
+        onLogMeal: _openAddMeal,
+      ),
     ];
 
     return LayoutBuilder(
@@ -165,9 +169,9 @@ class _HomeShellState extends State<_HomeShell> {
                           label: Text('Restaurants'),
                         ),
                         NavigationRailDestination(
-                          icon: Icon(Icons.insights_outlined),
-                          selectedIcon: Icon(Icons.insights),
-                          label: Text('Insights'),
+                          icon: Icon(Icons.dashboard_outlined),
+                          selectedIcon: Icon(Icons.dashboard_rounded),
+                          label: Text('Dashboard'),
                         ),
                       ],
                     ),
@@ -206,9 +210,9 @@ class _HomeShellState extends State<_HomeShell> {
                       label: 'Restaurants',
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.insights_outlined),
-                      selectedIcon: Icon(Icons.insights),
-                      label: 'Insights',
+                      icon: Icon(Icons.dashboard_outlined),
+                      selectedIcon: Icon(Icons.dashboard_rounded),
+                      label: 'Dashboard',
                     ),
                   ],
                 ),
