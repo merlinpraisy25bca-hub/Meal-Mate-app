@@ -147,23 +147,64 @@ class _RestaurantCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       child: Center(
         child: ListTile(
-          leading: CircleAvatar(
-            backgroundColor: theme.colorScheme.primaryContainer,
-            foregroundColor: theme.colorScheme.onPrimaryContainer,
-            child: Text(
-              restaurant.name.isNotEmpty
-                  ? restaurant.name[0].toUpperCase()
-                  : '?',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          leading: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  theme.colorScheme.primaryContainer,
+                  theme.colorScheme.secondaryContainer,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Center(
+              child: Text(
+                restaurant.name.isNotEmpty
+                    ? restaurant.name[0].toUpperCase()
+                    : '?',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 18,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
             ),
           ),
           title: Text(
             restaurant.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          subtitle: Text(
-            '${restaurant.cuisine} · ${restaurant.priceLabel} · ${restaurant.visitCount} visits'
-            '${restaurant.avgRating != null ? ' · ${restaurant.avgRating!.toStringAsFixed(1)} ★' : ''}',
+          subtitle: Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text('${restaurant.cuisine} · ${restaurant.priceLabel}'),
+              Text('${restaurant.visitCount} visits'),
+              if (restaurant.avgRating != null)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.star_rounded,
+                      size: 15,
+                      color: Colors.amber.shade700,
+                    ),
+                    const SizedBox(width: 2),
+                    Text(
+                      restaurant.avgRating!.toStringAsFixed(1),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+            ],
           ),
           trailing: IconButton(
             icon: Icon(

@@ -379,6 +379,21 @@ class _MealCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onDelete;
 
+  IconData _mealIcon(String mealType) {
+    switch (mealType.toLowerCase()) {
+      case 'breakfast':
+        return Icons.free_breakfast_rounded;
+      case 'lunch':
+        return Icons.lunch_dining_rounded;
+      case 'snack':
+        return Icons.bakery_dining_rounded;
+      case 'dessert':
+        return Icons.icecream_rounded;
+      default:
+        return Icons.dinner_dining_rounded;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final date =
@@ -396,14 +411,23 @@ class _MealCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: theme.colorScheme.primaryContainer,
-                    foregroundColor: theme.colorScheme.onPrimaryContainer,
-                    child: Text(
-                      meal.restaurantName.isNotEmpty
-                          ? meal.restaurantName[0].toUpperCase()
-                          : 'M',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          theme.colorScheme.primaryContainer,
+                          theme.colorScheme.secondaryContainer,
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      _mealIcon(meal.mealType),
+                      color: theme.colorScheme.primary,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -419,6 +443,7 @@ class _MealCard extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
+                        const SizedBox(height: 2),
                         Text(
                           '${meal.mealType} · ${meal.restaurantCuisine} · $date',
                           maxLines: 1,
@@ -434,16 +459,17 @@ class _MealCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
-                        vertical: 4,
+                        vertical: 5,
                       ),
                       decoration: BoxDecoration(
                         color: theme.colorScheme.secondaryContainer,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
                         '\$${meal.totalCost!.toStringAsFixed(2)}',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
+                          fontSize: 12,
                           color: theme.colorScheme.onSecondaryContainer,
                         ),
                       ),
@@ -460,10 +486,21 @@ class _MealCard extends StatelessWidget {
                 children: [
                   StarRatingBar(rating: meal.overallRating, size: 18),
                   const SizedBox(width: 6),
-                  Text(
-                    meal.overallRating.toStringAsFixed(1),
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      meal.overallRating.toStringAsFixed(1),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: Colors.amber.shade900,
+                      ),
                     ),
                   ),
                 ],
@@ -477,7 +514,15 @@ class _MealCard extends StatelessWidget {
                       .take(3)
                       .map(
                         (d) => Chip(
-                          label: Text(d.name),
+                          avatar: Icon(
+                            Icons.restaurant_rounded,
+                            size: 14,
+                            color: theme.colorScheme.primary,
+                          ),
+                          label: Text(
+                            d.name,
+                            style: const TextStyle(fontSize: 12),
+                          ),
                           visualDensity: VisualDensity.compact,
                         ),
                       )
